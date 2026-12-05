@@ -1,0 +1,105 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  SDK_VERSION: v5.0.0a17
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os_arch: linux_x86_64
+            runner: ubuntu-latest
+            cc: gcc
+            out: pot-ocr
+          - os_arch: linux_aarch64
+            runner: ubuntu-24.04-arm
+            cc: gcc
+            out: pot-ocr
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y jq unzip curl
+
+      - name: Download RapidOCRLite SDK
+        shell: bash
+        run: |
+          set -e
+          mkdir -p sdk
+          url="https://github.com/RapidAI/RapidOCRLite/releases/download/${SDK_VERSION}/RapidOCRLite-SDK-${{ matrix.os_arch }}-${SDK_VERSION}.tar.gz"
+          echo "fetch $url"
+          curl -fL -o sdk/pkg "$url"
+          tar xzf sdk/pkg -C sdk
+          ls -R sdk | head -40
+
+      - name: Build
+        shell: bash
+        run: |
+          set -e
+          SDK_DIR=$(find sdk -maxdepth 1 -type d -name "RapidOCRLite-SDK-*" | head -1)
+          echo "SDK_DIR=$SDK_DIR"
+          mkdir -p out/bin
+          ${{ matrix.cc }} -O2 -s -I "$SDK_DIR/include" -I src src/main.c -o out/bin/pot-ocr \
+            "$SDK_DIR/lib/librapidocrlite.a" -lstdc++ -lm -lpthread
+          file out/bin/pot-ocr
+
+      - name: Download models
+        shell: bash
+        run: |
+          set -e
+          mkdir -p out/models/tiny out/models/lite
+          base="https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0"
+          curl -fL -o out/models/tiny/det.onnx "$base/onnx/PP-OCRv6/det/PP-OCRv6_det_tiny.onnx"
+          curl -fL -o out/models/tiny/rec.onnx "$base/onnx/PP-OCRv6/rec/PP-OCRv6_rec_tiny.onnx"
+          curl -fL -o out/models/tiny/dict.txt "$base/paddle/PP-OCRv6/rec/PP-OCRv6_rec_tiny/ppocrv6_tiny_dict.txt"
+          # lite 模型在 Python 包里，单独取
+          pip download rapidocrlite==5.0.0a17 --no-deps -d /tmp/whl --python-version 3.12 --only-binary=:all: \
+            --platform manylinux_2_17_x86_64 --implementation cp || true
+          whl=$(ls /tmp/whl/*.whl | head -1)
+          unzip -q -j "$whl" "rapidocr/models/lite/*" -d out/models/lite
+          ls -la out/models/tiny out/models/lite
+
+      - name: Smoke test
+        shell: bash
+        run: |
+          set -e
+          convert -size 760x160 xc:white -pointsize 34 -fill black \
+            -annotate +24+70 'Hello world, RapidOCR.' \
+            -annotate +24+130 '第二行中文测试 12345' /tmp/smoke.png
+          out/bin/pot-ocr -i /tmp/smoke.png -d out/models/tiny -j
+          out/bin/pot-ocr -i /tmp/smoke.png -d out/models/lite
+
+      - name: Package
+        shell: bash
+        run: |
+          set -e
+          NAME=$(jq -r '.id' info.json)
+          echo "NAME=$NAME" >> $GITHUB_ENV
+          ICON=$(jq -r '.icon' info.json)
+          cp "$ICON" out/icon.png
+          cp info.json main.js LICENSE out/
+          cp out/models/lite/LICENSE out/models/lite/LICENSE.txt 2>/dev/null || true
+          cd out && zip -r "../${NAME}-${{ matrix.os_arch }}.potext" . 
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: potext-${{ matrix.os_arch }}
+          path: "${{ env.NAME }}-${{ matrix.os_arch }}.potext"
+          if-no-files-found: error
+
+      - name: Upload Release
+        if: startsWith(github.ref, 'refs/tags')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: "${{ env.NAME }}-${{ matrix.os_arch }}.potext"
