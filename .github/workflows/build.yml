@@ -8,7 +8,8 @@ permissions:
   contents: write
 
 env:
-  SDK_VERSION: v5.0.0a17
+  SDK_TAG: v5.0.0a17
+  SDK_VERSION: 5.0.0a17
 
 jobs:
   build:
@@ -37,7 +38,7 @@ jobs:
         run: |
           set -e
           mkdir -p sdk
-          url="https://github.com/RapidAI/RapidOCRLite/releases/download/${SDK_VERSION}/RapidOCRLite-SDK-${{ matrix.os_arch }}-${SDK_VERSION}.tar.gz"
+          url="https://github.com/RapidAI/RapidOCRLite/releases/download/${SDK_TAG}/RapidOCRLite-SDK-${{ matrix.os_arch }}-${SDK_VERSION}.tar.gz"
           echo "fetch $url"
           curl -fL -o sdk/pkg "$url"
           tar xzf sdk/pkg -C sdk
