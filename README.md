@@ -1,4 +1,4 @@
-# pot-app-recognize-plugin-rapidocr
+# pot-app-recognize-plugin-RapidOCRLite
 
 pot 的离线文字识别插件，引擎为 RapidOCRLite（PP-OCRv6）。
 
@@ -8,4 +8,4 @@ pot 的离线文字识别插件，引擎为 RapidOCRLite（PP-OCRv6）。
 
 ## 协议
 
-代码 MIT；引擎 Apache-2.0；`models/lite` 为 OpenRAIL-M（见其 LICENSE）。鸣谢 RapidAI / PaddleOCR。
+代码 MIT；引擎 Apache-2.0；模型为 OpenRAIL-M（见 `models/lite/LICENSE`）。鸣谢 RapidAI。

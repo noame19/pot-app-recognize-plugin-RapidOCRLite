@@ -1,19 +1,10 @@
 {
-  "id": "plugin.noame19.rapidocr",
+  "id": "plugin.noame19.rapidocrlite",
   "plugin_type": "recognize",
   "icon": "icon.png",
-  "display": "RapidOCR (本地)",
-  "homepage": "https://github.com/noame19/pot-app-recognize-plugin-rapidocr",
+  "display": "RapidOCRLite",
+  "homepage": "https://github.com/noame19/pot-app-recognize-plugin-RapidOCRLite",
   "needs": [
-    {
-      "key": "model",
-      "display": "模型",
-      "type": "select",
-      "options": {
-        "tiny": "PP-OCRv6 tiny（快，默认）",
-        "lite": "Indra lite（更小）"
-      }
-    },
     {
       "key": "json",
       "display": "输出格式",

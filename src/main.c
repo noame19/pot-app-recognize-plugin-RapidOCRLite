@@ -1,5 +1,5 @@
 /*
- * pot-ocr: a tiny command line front end for RapidOCRLite.
+ * pot-ocr: a small command line front end for RapidOCRLite.
  *
  * pot 的识别插件通过 utils.run(可执行文件, [参数...]) 调用外部程序，
  * 工作目录就是插件目录。这里读一张图，跑一遍 PP-OCR，把结果按行打到 stdout。

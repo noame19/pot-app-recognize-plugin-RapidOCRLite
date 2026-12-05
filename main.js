@@ -4,13 +4,7 @@ async function recognize(base64, lang, options) {
 
     // pot 截图后把切好的图写在这里
     const image = `${cacheDir}/pot_screenshot_cut.png`;
-
-    // 模型目录：tiny 更快，lite 更小
-    let model = config && config.model ? config.model : "tiny";
-    if (model !== "lite") {
-        model = "tiny";
-    }
-    const modelDir = `${pluginDir}/models/${model}`;
+    const modelDir = `${pluginDir}/models/lite`;
 
     const args = ["-i", image, "-d", modelDir, "-l", lang];
     if (config && config.json === "json") {

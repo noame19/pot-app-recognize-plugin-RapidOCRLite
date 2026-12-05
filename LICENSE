@@ -26,4 +26,3 @@ The bundled OCR engine (librapidocrlite) is Apache-2.0, from
 https://github.com/RapidAI/RapidOCRLite.
 The bundled models under models/lite are released under a modified
 OpenRAIL-M license; see models/lite/LICENSE and models/lite/NOTICE.
-The bundled models under models/tiny come from PaddleOCR and are Apache-2.0.

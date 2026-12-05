@@ -55,17 +55,13 @@ jobs:
         shell: bash
         run: |
           set -e
-          mkdir -p out/models/tiny out/models/lite
-          base="https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0"
-          curl -fL -o out/models/tiny/det.onnx "$base/onnx/PP-OCRv6/det/PP-OCRv6_det_tiny.onnx"
-          curl -fL -o out/models/tiny/rec.onnx "$base/onnx/PP-OCRv6/rec/PP-OCRv6_rec_tiny.onnx"
-          curl -fL -o out/models/tiny/dict.txt "$base/paddle/PP-OCRv6/rec/PP-OCRv6_rec_tiny/ppocrv6_tiny_dict.txt"
+          mkdir -p out/models/lite
           # lite 模型在 Python 包里，单独取
           pip download rapidocrlite==5.0.0a17 --no-deps -d /tmp/whl --python-version 3.12 --only-binary=:all: \
             --platform manylinux_2_17_x86_64 --implementation cp || true
           whl=$(ls /tmp/whl/*.whl | head -1)
           unzip -q -j "$whl" "rapidocr/models/lite/*" -d out/models/lite
-          ls -la out/models/tiny out/models/lite
+          ls -la out/models/lite
 
       - name: Smoke test
         shell: bash
@@ -74,7 +70,7 @@ jobs:
           convert -size 760x160 xc:white -pointsize 34 -fill black \
             -annotate +24+70 'Hello world, RapidOCR.' \
             -annotate +24+130 'Line two 12345' /tmp/smoke.png
-          out/bin/pot-ocr -i /tmp/smoke.png -d out/models/tiny -j
+          out/bin/pot-ocr -i /tmp/smoke.png -d out/models/lite -j
           out/bin/pot-ocr -i /tmp/smoke.png -d out/models/lite
 
       - name: Package
