@@ -87,16 +87,16 @@ jobs:
           cp "$ICON" out/icon.png
           cp info.json main.js LICENSE out/
           cp out/models/lite/LICENSE out/models/lite/LICENSE.txt 2>/dev/null || true
-          cd out && zip -r "../${NAME}-${{ matrix.os_arch }}.potext" . 
+          cd out && zip -qr "../${NAME}.potext" . 
 
       - uses: actions/upload-artifact@v4
         with:
           name: potext-${{ matrix.os_arch }}
-          path: "${{ env.NAME }}-${{ matrix.os_arch }}.potext"
+          path: "${{ env.NAME }}.potext"
           if-no-files-found: error
 
       - name: Upload Release
         if: startsWith(github.ref, 'refs/tags')
         uses: softprops/action-gh-release@v2
         with:
-          files: "${{ env.NAME }}-${{ matrix.os_arch }}.potext"
+          files: "${{ env.NAME }}.potext"
